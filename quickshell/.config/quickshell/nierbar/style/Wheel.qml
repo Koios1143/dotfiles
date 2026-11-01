@@ -23,8 +23,10 @@ QtObject {
   function norm(wheel) {
     const ad = wheel.angleDelta.y
     if (ad === 0) return 0
-    // a mouse wheel reports zero pixelDelta and an exact multiple of 120
-    const touchpad = wheel.pixelDelta.y !== 0 || (ad % 120) !== 0
+    // A mouse notch is an exact multiple of 120; touchpad deltas are smooth.
+    // pixelDelta can't tell them apart: since Hyprland 0.57 / Qt 6.12 a mouse
+    // notch also carries pixelDelta (15 per notch).
+    const touchpad = (ad % 120) !== 0
     if (touchpad)
       return touchpadNaturalScroll ? -ad : ad
     return ad
