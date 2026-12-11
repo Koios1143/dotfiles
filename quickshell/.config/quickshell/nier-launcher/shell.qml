@@ -196,7 +196,8 @@ Scope {
             return;
         }
         root.bumpUsage(m);                              // record launch
-        m.execute();                                    // launch the app
+        // launch in its own systemd scope, so an OOM kill takes down only this app, not Hyprland's unit
+        Quickshell.execDetached(["uwsm-app", "--", m.id + ".desktop"]);
         root.hide();                                    // just hide; daemon stays
     }
 
