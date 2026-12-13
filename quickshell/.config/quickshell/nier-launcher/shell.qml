@@ -197,7 +197,13 @@ Scope {
         }
         root.bumpUsage(m);                              // record launch
         // launch in its own systemd scope, so an OOM kill takes down only this app, not Hyprland's unit
-        Quickshell.execDetached(["uwsm-app", "--", m.id + ".desktop"]);
+        // uwsm rejects IDs outside [A-Za-z0-9_.-] (e.g. "notepad++"), so hand it the command instead
+        var byId = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(m.id);
+        Quickshell.execDetached({
+            command: ["uwsm-app"].concat(m.runInTerminal ? ["-T"] : [], ["--"],
+                                         byId ? [m.id + ".desktop"] : m.command),
+            workingDirectory: m.workingDirectory
+        });
         root.hide();                                    // just hide; daemon stays
     }
 
