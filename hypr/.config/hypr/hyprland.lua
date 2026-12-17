@@ -353,7 +353,7 @@ hl.bind(mainMod .. " + L", hl.dsp.exec_cmd(home .. "/.config/quickshell/nier-loc
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("dolphin"))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("qs -c nier-launcher ipc call launcher toggle"))
-hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("qs -p /home/koios/pod-assistant/ui ipc call pod summon"))  -- summon Pod assistant
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("qs -p /home/koios/pod-assistant/ui ipc call pod toggle"))  -- summon Pod assistant, or send it to its corner
 hl.bind("ALT + Space", hl.dsp.exec_cmd("qs -c nier-launcher ipc call launcher calc"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("qs -c nierbar ipc call musicEffect toggle"))  -- toggle nierbar music effect
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
