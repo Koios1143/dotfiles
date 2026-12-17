@@ -24,6 +24,7 @@ dotfiles/
 ├── migrate-to-stow.sh                 ← Add exists packages' configs into manage
 ├── dump.sh                            ← Update packages / services / etc snapshots
 ├── install_0c_ime.sh                  ← Clone my 0c-ime fork (+ upstream remote); --install builds and installs it
+├── setup_ufw.sh                       ← ufw rules for the nierbar hotspot and Weylus (detects the Wi-Fi interface)
 └── bootstrap.sh                       ← Recovery on new machine
 ```
 

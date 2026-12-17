@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Stop what weylus-up started: Weylus, and the hotspot if weylus-up opened it
+# (reconnecting the Wi-Fi that was in use before).
+set -uo pipefail
+
+HOTSPOT="$HOME/.config/quickshell/nierbar/scripts/hotspot.sh"
+RUN="${XDG_RUNTIME_DIR:-/tmp}/weylus-up"
+
+systemctl --user stop weylus 2>/dev/null
+systemctl --user reset-failed weylus 2>/dev/null
+
+if [[ -e $RUN/started-hotspot ]]; then
+  prev=$(<"$RUN/started-hotspot")
+  "$HOTSPOT" stop
+  echo "Hotspot closed."
+  [[ -n $prev ]] && nmcli connection up "$prev" >/dev/null && echo "Back on '$prev'."
+fi
+
+rm -rf "$RUN"
+echo "Weylus stopped."

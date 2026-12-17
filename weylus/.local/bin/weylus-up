@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Start Weylus so the iPad can be used as a pen tablet.
+#
+#   weylus-up             use the current Wi-Fi; open the nierbar hotspot if there is none
+#   weylus-up --hotspot   always use the hotspot (drops the current Wi-Fi until weylus-down)
+#
+# Prints a QR code to join the hotspot (if it opened one) and a QR code with the
+# Weylus URL, access code included. Stop everything with weylus-down.
+set -euo pipefail
+
+HOTSPOT="$HOME/.config/quickshell/nierbar/scripts/hotspot.sh"
+HOTSPOT_PROFILE="nierbar-hotspot"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/weylus"
+RUN="${XDG_RUNTIME_DIR:-/tmp}/weylus-up"
+WEB_PORT=1701
+WS_PORT=9001
+
+die() { echo "weylus-up: $*" >&2; exit 1; }
+
+force_hotspot=false
+case "${1:-}" in
+  --hotspot) force_hotspot=true ;;
+  "") ;;
+  *) die "usage: weylus-up [--hotspot]" ;;
+esac
+
+command -v weylus >/dev/null || die "weylus is not installed"
+systemctl --user is-active --quiet weylus && die "already running (weylus-down to stop)"
+
+dev=$(nmcli -t -f DEVICE,TYPE device | awk -F: '$2=="wifi"{print $1; exit}')
+[[ -n $dev ]] || die "no Wi-Fi device"
+current=$(nmcli -t -f DEVICE,NAME connection show --active | awk -F: -v d="$dev" '$1==d{print $2; exit}')
+
+mkdir -p -m 700 "$RUN"
+# Keep the record of a hotspot we opened earlier while it is still up, so weylus-down closes it.
+[[ $current == "$HOTSPOT_PROFILE" ]] || rm -f "$RUN/started-hotspot"
+
+if [[ $current != "$HOTSPOT_PROFILE" ]] && { $force_hotspot || [[ -z $current ]]; }; then
+  [[ -x $HOTSPOT ]] || die "missing $HOTSPOT"
+  ssid=$("$HOTSPOT" status | jq -r '.ssid')
+  pw=$("$HOTSPOT" status | jq -r '.password')
+  [[ -n $ssid ]] || ssid=nierbar
+  [[ ${#pw} -ge 8 ]] || pw=$(printf '%08x%08x' "$SRANDOM" "$SRANDOM")
+  echo "Opening hotspot '$ssid'..."
+  "$HOTSPOT" start "$ssid" "$pw" bg >/dev/null
+  echo "$current" > "$RUN/started-hotspot"   # holds the Wi-Fi to restore, may be empty
+  current=$HOTSPOT_PROFILE
+
+  echo
+  echo "1) Join Wi-Fi '$ssid' (password: $pw) — scan with the iPad camera:"
+  qrencode -t ansiutf8 -m 1 "WIFI:T:WPA;S:${ssid};P:${pw};H:false;;"
+fi
+
+ip=$(ip -4 -o addr show dev "$dev" | awk '{split($4, a, "/"); print a[1]; exit}')
+[[ -n $ip ]] || die "$dev has no IPv4 address"
+
+mkdir -p -m 700 "$STATE"
+if [[ ! -s $STATE/access-code ]]; then
+  (umask 077; printf '%08x\n' "$SRANDOM" > "$STATE/access-code")
+fi
+code=$(<"$STATE/access-code")
+
+# Safari reports fractional movementX/Y (e.g. 1.5 on Retina) and Weylus 0.11.4
+# rejects anything but integers ("Failed to parse message!"): round them in the client.
+weylus --print-lib-js \
+  | sed -E 's/(this\.(movement_[xy]|tilt_[xy]|twist) = )(.*);/\1Math.round(\3);/' \
+  > "$RUN/lib.js"
+cat "$HOME/.local/share/weylus/eraser.js" >> "$RUN/lib.js"
+
+systemd-run --user --unit=weylus --collect --quiet \
+  weylus --no-gui --wayland-support --access-code "$code" \
+         --custom-lib-js "$RUN/lib.js" \
+         --web-port "$WEB_PORT" --websocket-port "$WS_PORT"
+sleep 1
+if ! systemctl --user is-active --quiet weylus; then
+  journalctl --user -u weylus -n 20 --no-pager >&2
+  die "weylus failed to start"
+fi
+
+url="http://$ip:$WEB_PORT/?access_code=$code"
+echo
+if [[ -e $RUN/started-hotspot ]]; then
+  echo -n "2) "
+elif [[ $current == "$HOTSPOT_PROFILE" ]]; then
+  echo "Using the hotspot that is already open."
+else
+  echo "On Wi-Fi '$current'."
+fi
+echo "Open on the iPad: $url"
+qrencode -t ansiutf8 -m 1 "$url"
+
+if systemctl is-active --quiet ufw && [[ -r /etc/ufw/user.rules ]] \
+   && ! grep -q "$WEB_PORT" /etc/ufw/user.rules; then
+  echo
+  echo "ufw will block the iPad. Allow Weylus once with:"
+  echo "  sudo ufw allow in on $dev to any port $WEB_PORT,$WS_PORT proto tcp comment weylus"
+fi

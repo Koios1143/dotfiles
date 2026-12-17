@@ -1,0 +1,27 @@
+% Xournal++ TeX tool template for notes: the input is ordinary text with inline
+% $...$ / display \[...\] math (Markdown-like), not a single formula.
+% Compile with xelatex. Chinese uses xeCJK when it is fully installed
+% (texlive-langcjk + texlive-langchinese), else Noto Sans CJK TC for all text.
+\documentclass[varwidth=12cm, border=4pt]{standalone}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{fontspec}
+\IfFileExists{ctexhook.sty}{%
+  \usepackage{xeCJK}%
+  \setCJKmainfont{Noto Sans CJK TC}%
+}{%
+  \setmainfont{Noto Sans CJK TC}%
+  \XeTeXlinebreaklocale "zh"%
+  \XeTeXlinebreakskip = 0pt plus 1pt%
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\definecolor{xpp_font_color}{HTML}{%%XPP_TEXT_COLOR%%}
+
+\begin{document}
+\color{xpp_font_color}
+%%XPP_TOOL_INPUT%%
+\end{document}
