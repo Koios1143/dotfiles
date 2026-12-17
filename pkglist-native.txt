@@ -1,4 +1,5 @@
 android-tools
+arch-wiki-lite
 assimp
 base
 base-devel
@@ -14,6 +15,7 @@ cava
 chafa
 clang
 cliphist
+cloudflared
 cmake
 cmatrix
 cuda
@@ -22,7 +24,11 @@ cups-pk-helper
 discord
 dkms
 dnsmasq
+docker
+docker-buildx
+docker-compose
 dolphin
+dotnet-runtime-10.0
 dunst
 efibootmgr
 fastfetch
@@ -37,6 +43,8 @@ flameshot
 fontforge
 fzf
 git
+git-lfs
+github-cli
 go
 grim
 grub
@@ -81,6 +89,7 @@ noto-fonts-cjk
 noto-fonts-emoji
 npm
 ntfs-3g
+nvidia-container-toolkit
 nvidia-open
 nvidia-settings
 nvidia-utils
@@ -109,6 +118,7 @@ qt6-quick3d
 qt6-wayland
 quickshell
 rclone
+rsync
 rtkit
 sddm
 slurp
@@ -126,6 +136,10 @@ swayosd
 system-config-printer
 tailscale
 telegram-desktop
+texlive-fontsrecommended
+texlive-langcjk
+texlive-latexextra
+texlive-xetex
 thunar
 thunar-volman
 tlp
@@ -158,6 +172,8 @@ xdg-desktop-portal-hyprland
 xdg-utils
 xdotool
 xf86-video-nouveau
+xorg-xhost
+xournalpp
 yasm
 yazi
 yt-dlp

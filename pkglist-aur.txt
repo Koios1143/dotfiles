@@ -1,3 +1,4 @@
+cloudflare-warp-bin
 envycontrol
 fcitx5-mcbopomofo-git
 gpu-usage-waybar-git
@@ -7,8 +8,10 @@ hyprshell
 nier-cursors-bin
 notepad++
 sidra-bin
+t3code-bin
 ttf-meslo-nerd-font-powerlevel10k
 visual-studio-code-bin
+weylus-bin
 wl-screenrec
 wlogout
 zen-browser-bin

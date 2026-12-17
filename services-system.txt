@@ -2,6 +2,7 @@ cups.path
 bluetooth.service
 cups.service
 damx-daemon.service
+docker.service
 getty@.service
 linuwu_sense.service
 lm_sensors.service
@@ -15,6 +16,7 @@ systemd-timesyncd.service
 tailscaled.service
 tlp.service
 ufw.service
+warp-svc.service
 cups.socket
 systemd-userdbd.socket
 remote-fs.target
