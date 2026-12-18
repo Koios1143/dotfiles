@@ -177,6 +177,7 @@ xournalpp
 yasm
 yazi
 yt-dlp
+zbar
 zip
 zram-generator
 zsh

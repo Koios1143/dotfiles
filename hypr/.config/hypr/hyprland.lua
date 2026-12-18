@@ -516,6 +516,9 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("grimblast --freeze copysave scre
 -- Screenshot active window, copy and save
 hl.bind("ALT + Print", hl.dsp.exec_cmd("grimblast --freeze copysave active " .. home .. "/Pictures/screenshot/screenshot-$(date +%Y%m%d-%H%M%S).png"))
 
+-- Select a QR code, decode it, copy the text to the clipboard and notify
+hl.bind(mainMod .. " + SHIFT + Print", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/qr-copy.sh"))
+
 -- Flameshot: drag a box, adjust its edges/size, then Enter to copy (Ctrl+S to save)
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("flameshot gui"))
 
