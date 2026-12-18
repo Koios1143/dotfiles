@@ -157,5 +157,14 @@ emit_repo() {              # $1 = repo 絕對路徑
 } | LC_ALL=C sort -u > git-packages.txt
 echo "  [git] git-packages.txt ($(grep -cv '^[[:space:]]*$' git-packages.txt) 個)"
 
+# --- cargo install 的工具（ezlo、tlrc…）------------------------------------
+# 只記 crates.io 上的（registry+）；用本機路徑裝的（path+）重灌時找不到來源，略過。
+# 一行一個 crate 名稱，bootstrap 會 cargo install --locked 回來。
+if [[ -f "$HOME/.cargo/.crates.toml" ]]; then
+  sed -nE 's/^"([^ ]+) [^ ]+ \(registry\+.*/\1/p' "$HOME/.cargo/.crates.toml" \
+    | LC_ALL=C sort -u > cargo-packages.txt
+  echo "  [cargo] cargo-packages.txt ($(wc -l < cargo-packages.txt) 個)"
+fi
+
 echo
 echo "完成。記得：git add -A && git commit -m 'update system snapshot'"

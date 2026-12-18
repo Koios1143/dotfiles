@@ -8,6 +8,7 @@
 #   4. 裝 AUR 套件（pkglist-aur.txt）
 #   5. stow 所有套件資料夾 → 建立 symlink
 #   6. 安裝手動 git clone 的套件（oh-my-zsh、外掛、tpm… → git-packages.txt）
+#      與 cargo install 的工具（ezlo… → cargo-packages.txt）
 #   7. （可選）啟用記錄到的 systemd services
 #
 # /etc 的系統設定不會自動還原（需 root，且可能需要手動調整）；
@@ -86,13 +87,21 @@ for d in */; do
 done
 shopt -u nullglob
 
-echo "=== 6/7 手動 git 套件 ==="
+echo "=== 6/7 手動 git 套件 + cargo 工具 ==="
 # 在 stow 之後跑：此時 .zshrc 等 symlink 已就位，
 # 用純 git clone 不會碰到 .zshrc，所以順序安全。
 if [[ -x ./install_git_packages.sh ]]; then
   ./install_git_packages.sh
 else
   echo "  找不到 install_git_packages.sh，略過"
+fi
+# cargo install 的工具（ezlo 等）。rust 在 pkglist 裡可能只是依賴而沒被列出，先確保有 cargo。
+if [[ -s cargo-packages.txt ]]; then
+  command -v cargo >/dev/null 2>&1 || sudo pacman -S --needed --noconfirm rust
+  while read -r crate; do
+    [[ -z "$crate" ]] && continue
+    cargo install --locked "$crate" && echo "  [cargo] $crate" || echo "  [cargo 失敗] $crate"
+  done < cargo-packages.txt
 fi
 # 靈犀注音的 fork：只準備 repo，換版要先裝官網套件再跑 ./install_0c_ime.sh --install
 [[ -x ./install_0c_ime.sh ]] && ./install_0c_ime.sh

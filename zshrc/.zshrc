@@ -81,7 +81,6 @@ plugins=(
 	git
 	zsh-completions
 	zsh-autosuggestions
-	zsh-syntax-highlighting
 	fast-syntax-highlighting
 	autoupdate
 )
@@ -132,3 +131,5 @@ source <(fzf --zsh)
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 export EDITOR=vim
 export LANG=zh_TW.UTF-8
+
+eval "$(ezlo init zsh)"
